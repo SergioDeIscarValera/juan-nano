@@ -7,9 +7,10 @@ from common import *
 p = argparse.ArgumentParser(); p.add_argument("--student", default=STUDENT); p.add_argument("--data", default="data"); p.add_argument("--out", default="out/juan-nano")
 p.add_argument("--epochs", type=int, default=3); p.add_argument("--lr", type=float, default=2e-5); p.add_argument("--batch-tokens", type=int, default=8192)
 p.add_argument("--kd", type=float, default=0.5, help="weight of the teacher term"); p.add_argument("--temp", type=float, default=2.0)
+p.add_argument("--seed", type=int, default=0)
 p.add_argument("--trust-teacher", action="store_true", help="imitate the teacher even on rows it gets wrong")
 p.add_argument("--lora", type=int, default=0, help="rank; 0 trains every layer; the tied embeddings stay frozen")
-a = p.parse_args(); dev, dt = device_dtype(); torch.manual_seed(0); rng = random.Random(0)
+a = p.parse_args(); dev, dt = device_dtype(); torch.manual_seed(a.seed); rng = random.Random(a.seed)
 rev = STUDENT_REV if a.student == STUDENT else None
 tok = AutoTokenizer.from_pretrained(a.student, revision=rev)
 model = AutoModelForCausalLM.from_pretrained(a.student, revision=rev, dtype=dt if a.lora else torch.float32).to(dev)

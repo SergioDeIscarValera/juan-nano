@@ -13,6 +13,10 @@ dev, dt = device_dtype(); os.makedirs("out/preds", exist_ok=True); R = np.random
 sets = {k: load_rows(v)[:a.limit] for k, v in (s.split("=", 1) for s in a.sets)}; hits, info = collections.defaultdict(dict), {}
 
 def load(path):
+    if os.path.exists(f"{path}/adapter_config.json"):  # a bare adapter: merge in float32 on the device, then round to BF16
+        from peft import PeftModel
+        m = AutoModelForCausalLM.from_pretrained(STUDENT, revision=STUDENT_REV, dtype=torch.float32, device_map={"": 0} if dev == "cuda" else None)
+        return AutoTokenizer.from_pretrained(STUDENT, revision=STUDENT_REV), PeftModel.from_pretrained(m, path).merge_and_unload(safe_merge=True).to(dt).eval()
     if path != "teacher":
         rev = STUDENT_REV if path == STUDENT else None
         return AutoTokenizer.from_pretrained(path, revision=rev), AutoModelForCausalLM.from_pretrained(path, revision=rev, dtype=dt).to(dev).eval()

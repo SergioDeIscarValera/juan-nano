@@ -1,0 +1,5 @@
+--out out/ab/filter-seed0-3050ti --lora 32 --lr 2e-4
+--out out/ab/filter-seed1-3050ti --lora 32 --lr 2e-4 --seed 1
+--out out/ab/filter-lr1e-4-3050ti --lora 32 --lr 1e-4
+--out out/ab/filter-r64-3050ti --lora 64 --lr 2e-4
+--out out/ab/filter-temp1-3050ti --lora 32 --lr 2e-4 --temp 1
