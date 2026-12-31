@@ -10,3 +10,4 @@ rps.sh
 *.tar.gz
 *.zip
 *.safetensors
+data-*/

@@ -5,3 +5,5 @@ accelerate
 safetensors
 datasets
 bitsandbytes
+sentencepiece
+sacremoses
