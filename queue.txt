@@ -1,0 +1,8 @@
+lora-trust | --data data-ab --lora 32 --lr 2e-4 --trust-teacher
+lora-filter | --data data-ab --lora 32 --lr 2e-4
+full-trust | --data data-ab --lr 3e-5 --trust-teacher
+full-soft | --data data-ab --lr 1e-5 --trust-teacher
+lora-imitate | --data data-ab --lora 32 --lr 2e-4 --trust-teacher --kd 0.9
+filter-all-data | --data data-v2 --lora 32 --lr 2e-4
+filter-kd0.8 | --data data-ab --lora 32 --lr 2e-4 --kd 0.8
+filter-full-soft | --data data-ab --lr 1e-5
