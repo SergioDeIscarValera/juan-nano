@@ -7,7 +7,8 @@ from common import *
 p = argparse.ArgumentParser(); p.add_argument("--student", default=STUDENT); p.add_argument("--data", default="data"); p.add_argument("--out", default="out/juan-nano")
 p.add_argument("--epochs", type=int, default=3); p.add_argument("--lr", type=float, default=2e-5); p.add_argument("--batch-tokens", type=int, default=8192)
 p.add_argument("--kd", type=float, default=0.5, help="weight of the teacher term"); p.add_argument("--temp", type=float, default=2.0)
-p.add_argument("--lora", type=int, default=0, help="rank; 0 trains every weight and needs about 16 GB")
+p.add_argument("--trust-teacher", action="store_true", help="imitate the teacher even on rows it gets wrong")
+p.add_argument("--lora", type=int, default=0, help="rank; 0 trains every layer; the tied embeddings stay frozen")
 a = p.parse_args(); dev, dt = device_dtype(); torch.manual_seed(0); rng = random.Random(0)
 rev = STUDENT_REV if a.student == STUDENT else None
 tok = AutoTokenizer.from_pretrained(a.student, revision=rev)
@@ -18,10 +19,16 @@ if a.lora:
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]))
     model.enable_input_require_grads(); model.gradient_checkpointing_enable(); model.print_trainable_parameters()
 tr, va = (encode(load_rows(f"{a.data}/{s}.teacher.jsonl"), tok) for s in ("train", "val"))
+if not a.lora:
+    model.get_input_embeddings().weight.requires_grad_(False)
+    model.enable_input_require_grads(); model.gradient_checkpointing_enable()
 steps = a.epochs * len(batches(tr, a.batch_tokens)); print(f"{len(tr)} train, {len(va)} val, ~{steps} steps", flush=True)
-opt = torch.optim.AdamW([q for q in model.parameters() if q.requires_grad], a.lr, weight_decay=0.01)
+Adam = torch.optim.AdamW
+if dev == "cuda" and not a.lora:  # 8-bit optimiser states: full training fits in 8 GB
+    from bitsandbytes.optim import AdamW8bit as Adam
+opt = Adam([q for q in model.parameters() if q.requires_grad], lr=a.lr, weight_decay=0.01)
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / (0.05 * steps + 1)) * (0.5 + 0.5 * math.cos(math.pi * min(1, s / steps))))
-amp = torch.autocast(dev, torch.bfloat16, enabled=dev == "cuda")
+amp = torch.autocast(dev, torch.bfloat16, enabled=dev == "cuda", cache_enabled=bool(a.lora))
 
 def save_bf16(m):
     """Write one BF16 file without the tied output head, as Juan's dense loader expects."""
@@ -45,9 +52,12 @@ for ep in range(a.epochs):
         t = torch.full_like(s, -1e9)
         for i, e in enumerate(ex): t[i, :len(e["teacher"])] = torch.tensor(e["teacher"], device=t.device)
         gold = torch.tensor([e["valid"][e["gold"]] for e in ex], device=dev)
-        kd = F.kl_div(F.log_softmax(s / a.temp, 1), F.softmax(t / a.temp, 1), reduction="batchmean") * a.temp ** 2
-        ce = F.cross_entropy(full, gold)
-        (a.kd * kd + (1 - a.kd) * ce).backward()
+        kd = F.kl_div(F.log_softmax(s / a.temp, 1), F.softmax(t / a.temp, 1), reduction="none").sum(1) * a.temp ** 2
+        ce = F.cross_entropy(full, gold, reduction="none")
+        # a teacher that misses the right answer has nothing to teach on that row
+        right = torch.tensor([e["teacher"][e["gold"]] == max(e["teacher"]) for e in ex], device=dev)
+        w = a.kd * (torch.ones_like(kd) if a.trust_teacher else right.float())
+        (w * kd + (1 - w) * ce).mean().backward(); kd, ce = kd.mean().item(), ce.mean().item()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step(); sched.step(); opt.zero_grad(set_to_none=True); step += 1
         if step % 50 == 0 or step == 1: print(f"step {step} kd {kd:.4f} ce {ce:.4f} {time.time()-t0:.0f}s" + (f" vram {torch.cuda.max_memory_allocated()/2**30:.2f}GB" if dev == "cuda" else ""), flush=True)
     lg = evaluate(); r = metrics(va, lg); print(f"epoch {ep+1} val:", json.dumps(r), flush=True)
