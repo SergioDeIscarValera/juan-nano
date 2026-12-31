@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Full distillation on a GPU host (CUDA or ROCm build of torch). To use the original v4 data,
 # put its train.jsonl and val.jsonl in data/ first; otherwise a public set is built.
-set -euo pipefail; cd "$(dirname "$0")"; export PYTHONPATH=scripts; mkdir -p out
+set -euo pipefail; cd "$(dirname "$0")"; export PYTHONPATH=scripts USE_HUB_KERNELS=NO; mkdir -p out
 [ -d vendor/juan ] || git clone https://github.com/GodGMN/juan.git vendor/juan
 echo "86c5a627b0331d8be6ef028f51552c8ec5d3c87b6fa68e0cacdb7552e9bff2c5  vendor/juan/bench/eval_ood_811.json" | sha256sum -c -
 [ -f data/train.jsonl ] || python scripts/build_data.py

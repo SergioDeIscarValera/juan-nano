@@ -18,7 +18,7 @@ rows, dropped = [], collections.Counter()
 def add(task, lang, ctx, q, ans, choices=None, abstain=False, keys=()):
     if any(norm(k) in bench for k in keys):
         dropped[task] += 1; return
-    rows.append({"task": task, "messages": [{"role": "system", "content": SYS[lang]},
+    rows.append({"keys": sorted({norm(k) for k in (*keys, ctx) if norm(k)} or {norm(q)}), "task": task, "messages": [{"role": "system", "content": SYS[lang]},
         {"role": "user", "content": user_prompt(lang, ctx, q, choices, abstain)}, {"role": "assistant", "content": ans}]})
 
 def take(name, cfg=None, n=a.per_source, keep=None):
@@ -77,7 +77,10 @@ for r in rows:
     k = r["messages"][1]["content"]
     if k not in seen: seen.add(k); uniq.append(r)
 R.shuffle(uniq); n = max(1, min(1500, len(uniq) // 15)); os.makedirs(a.out, exist_ok=True)
-for f, part in (("val", uniq[:n]), ("train", uniq[n:])):
+held = {k for r in uniq[:n] for k in r["keys"]}  # no text or question may sit on both sides of the split
+train = [r for r in uniq[n:] if not held & set(r["keys"])]; print("left out of train for sharing text with val:", len(uniq) - n - len(train))
+for r in uniq: del r["keys"]
+for f, part in (("val", uniq[:n]), ("train", train)):
     with open(f"{a.out}/{f}.jsonl", "w") as h:
         h.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in part)
     print(f, len(part), dict(collections.Counter(r["task"] for r in part)))
