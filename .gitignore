@@ -1,0 +1,12 @@
+.venv/
+.cache/
+__pycache__/
+data/
+dist/
+logs/
+out/
+vendor/
+rps.sh
+*.tar.gz
+*.zip
+*.safetensors
