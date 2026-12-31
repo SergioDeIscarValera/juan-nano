@@ -6,6 +6,7 @@ lora-imitate | --data data-ab --lora 32 --lr 2e-4 --trust-teacher --kd 0.9
 filter-all-data | --data data-v2 --lora 32 --lr 2e-4
 filter-kd0.8 | --data data-ab --lora 32 --lr 2e-4 --kd 0.8
 filter-full-soft | --data data-ab --lr 1e-5
+know-all | --data data-v3 --lora 32 --lr 2e-4
 filter-seed1 | --data data-ab --lora 32 --lr 2e-4 --seed 1
 filter-lr1e-4 | --data data-ab --lora 32 --lr 1e-4
 filter-r64 | --data data-ab --lora 64 --lr 2e-4

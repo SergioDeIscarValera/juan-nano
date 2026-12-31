@@ -43,6 +43,9 @@ powershell -ExecutionPolicy Bypass -File run.ps1
 | CommonsenseQA | multiple choice | MIT |
 | PAWS-X | paraphrases, English and Spanish | free use, credit to Google |
 | MASSIVE (MTEB version) | intents, English and Spanish | Apache 2.0, as listed there |
+| QASC | school science, English and translated | CC BY 4.0 |
+| MedMCQA | medicine, English | Apache 2.0, as listed on its page |
+| HEAD-QA | health exams, native Spanish; source: Ministerio de Sanidad (Spain), exams of 2013 and 2014 | MIT; reuse terms of the Ministry: cite source and date, do not distort |
 
 XNLI and AG News are left out because they are for non-commercial use. `build_data.py --with-nc` adds them.
 

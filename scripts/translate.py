@@ -14,6 +14,7 @@ TEMPLATES = {
     "Applying the rules, is this true? {}": "Aplicando las reglas, ¿es esto cierto? {}",
     "Does the text contain the answer to: {}": "¿Contiene el texto la respuesta a esta pregunta? {}",
     "Can this be answered using only the text? {}": "¿Se puede responder a esto solo con el texto? {}",
+    "Is the proposed answer correct? {}": "¿Es correcta la respuesta propuesta? {}",
     'Is the user\'s intent "{}"?': "¿La intención del usuario es «{}»?", 'Does this message match "{}"?': "¿Este mensaje corresponde a «{}»?",
     'Is the text about "{}"?': "¿El texto trata sobre «{}»?", 'Does it belong to the category "{}"?': "¿Pertenece a la categoría «{}»?",
     'Should the "{}" team handle this message?': "¿Debe atender este mensaje el equipo de «{}»?",
