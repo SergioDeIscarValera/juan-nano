@@ -1,0 +1,1 @@
+final-s4-3050ti | --data data-v5 --lora 32 --lr 2e-4 --seed 4

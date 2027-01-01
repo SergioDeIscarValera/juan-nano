@@ -10,6 +10,7 @@ p.add_argument("--kd", type=float, default=0.5, help="weight of the teacher term
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--trust-teacher", action="store_true", help="imitate the teacher even on rows it gets wrong")
 p.add_argument("--lora", type=int, default=0, help="rank; 0 trains every layer; the tied embeddings stay frozen")
+p.add_argument("--no-checkpoint", action="store_true", help="with LoRA: keep activations in memory; same result, faster, needs more VRAM")
 a = p.parse_args(); dev, dt = device_dtype(); torch.manual_seed(a.seed); rng = random.Random(a.seed)
 rev = STUDENT_REV if a.student == STUDENT else None
 tok = AutoTokenizer.from_pretrained(a.student, revision=rev)
@@ -18,7 +19,8 @@ if a.lora:
     from peft import LoraConfig, get_peft_model
     model = get_peft_model(model, LoraConfig(r=a.lora, lora_alpha=a.lora, task_type="CAUSAL_LM",
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]))
-    model.enable_input_require_grads(); model.gradient_checkpointing_enable(); model.print_trainable_parameters()
+    if not a.no_checkpoint: model.enable_input_require_grads(); model.gradient_checkpointing_enable()
+    model.print_trainable_parameters()
 tr, va = (encode(load_rows(f"{a.data}/{s}.teacher.jsonl"), tok) for s in ("train", "val"))
 if not a.lora:
     model.get_input_embeddings().weight.requires_grad_(False)

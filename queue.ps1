@@ -1,4 +1,7 @@
 # Run a queue of trainings and judge each one on validation and never-seen tasks, never on the exam.
+# -Cores: bit mask of the fast cores (0xFFFF on an i7-14700HX, 0xFFF on a Core 7 240H); Windows may leave a background training on a slow one.
+param([long]$Cores = 0)
+if ($Cores) { (Get-Process -Id $PID).ProcessorAffinity = [IntPtr]$Cores }
 Set-Location $PSScriptRoot; New-Item -ItemType Directory -Force out\ab | Out-Null
 $env:HF_HOME = "$PSScriptRoot\.cache\hf"; $env:HF_HUB_DISABLE_PROGRESS_BARS = "1"; $env:PYTHONUTF8 = "1"; $env:PYTHONPATH = "scripts"; $env:PYTHONUNBUFFERED = "1"; $env:USE_HUB_KERNELS = "NO"
 Add-Type -Namespace W -Name P -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);'

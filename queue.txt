@@ -9,3 +9,4 @@ filter-full-soft | --data data-ab --lr 1e-5
 know-all | --data data-v3 --lora 32 --lr 2e-4
 know-2ep | --data data-v3 --lora 32 --lr 2e-4 --epochs 2
 gen-all | --data data-v4 --lora 32 --lr 2e-4
+final-s1 | --data data-v5 --lora 32 --lr 2e-4 --seed 1
