@@ -1,0 +1,1 @@
+know-seed1-3050ti | --data data-v3 --lora 32 --lr 2e-4 --seed 1
