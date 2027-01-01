@@ -288,6 +288,8 @@ PYTHONPATH=scripts python scripts/smoke.py
 
 The teacher, the exam and the idea of Juan are the work of [sergiogmn / GodGMN](https://github.com/GodGMN/juan). The base models are by the [Qwen](https://huggingface.co/Qwen) team. The author of Juan agreed to the name. **juan-nano is an independent derivative, not an official Juan release.** The exam is not included here: it is downloaded from its own repository.
 
+The layout of the prompts also comes from Juan. Doom runs on [ViZDoom](https://github.com/Farama-Foundation/ViZDoom), with the free graphics of [Freedoom](https://freedoom.github.io).
+
 It was made in [Mr. Wolf](https://github.com/SergioDeIscarValera/mr-wolf), a control room for coding agents on your own server: the data, the trainings on four laptops, the exam and this page.
 
 It trained on 133,901 questions, 71,018 in Spanish and 62,883 in English. None of its sources is known to forbid commercial use; XNLI and AG News were left out of training for that reason.
