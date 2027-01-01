@@ -2,6 +2,7 @@
 # Linux job queue: train each job of a file ("name | arguments of train.py"), judge it on validation and never-seen tasks, keep the adapter.
 # Usage: PY=venv/bin/python PAUSE=300 ./queue.sh jobs.txt   Stops at 91 °C held for a minute, or with less than 6 GB of free disk.
 cd "$(dirname "$0")"; mkdir -p out/ab; PY=${PY:-.venv/bin/python}; LOG=out/ab.log
+nvidia-smi > /dev/null 2>&1 || { echo "the NVIDIA card does not answer: nothing started" >&2; exit 7; }  # otherwise training would fall back to the CPU
 export PYTHONPATH=scripts PYTHONUNBUFFERED=1 USE_HUB_KERNELS=NO HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_PROGRESS_BARS=1
 say() { echo "== $* $(date +%FT%T)" >> $LOG; }
 done_=(); ref=

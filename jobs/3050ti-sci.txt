@@ -1,0 +1,1 @@
+know-sci-3050ti | --data data-v3sci --lora 32 --lr 2e-4 --seed 1

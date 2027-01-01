@@ -8,3 +8,4 @@ filter-kd0.8 | --data data-ab --lora 32 --lr 2e-4 --kd 0.8
 filter-full-soft | --data data-ab --lr 1e-5
 know-all | --data data-v3 --lora 32 --lr 2e-4
 know-2ep | --data data-v3 --lora 32 --lr 2e-4 --epochs 2
+gen-all | --data data-v4 --lora 32 --lr 2e-4
