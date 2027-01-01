@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>juan-nano plays Doom</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="page.css"><canvas role="img" aria-label="A game of Doom in the first person. On the right, each scene as the model reads it and the key it picks."></canvas><script type="module">
+import { C, H, GAME, g, about, sleep, text, sign, ending, panel } from "./screen.js"
+const short = s => s.replace("The nearest enemy is ", "").replace(" with a chainsaw", "").replace(/^an? /, "").replace("straight ahead, in the crosshair", "ahead").replace("out of view, ", "unseen, ").replace("to the ", "").replace(/\.$/, "")
+/** Four gold corners around the enemy that the words describe. */
+function corners({ x, y, w, h }) { const c = Math.min(26, w / 3, h / 3); y += 60; g.strokeStyle = C.gold; g.lineWidth = 5; for (const [X, Y, a, b] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) { g.beginPath(); g.moveTo(X + a * c, Y); g.lineTo(X, Y); g.lineTo(X, Y + b * c); g.stroke() } }
+for (let n = 0; ;) {
+  let r; try { r = await fetch("/frame?n=" + n) } catch { await sleep(1000); continue }   // the program is closed: wait for it
+  const head = r.headers.get("X-View"); if (!head) continue
+  const v = JSON.parse(head), picture = await createImageBitmap(await r.blob()); n = v.n
+  g.fillStyle = C.ink; g.fillRect(0, 0, GAME, H); g.drawImage(picture, 0, 60); picture.close(); if (v.box) corners(v.box)
+  if (v.over) ending(`${v.kills} ${v.kills === 1 ? "kill" : "kills"}`, `Best: ${v.best}. Another game in a moment.`); else { sign(String(v.kills), 96, 210, 110); g.font = "400 110px Title"; text("kills", 120 + g.measureText(String(v.kills)).width, 208, 36, C.cream, { weight: 800 }) }
+  panel(v.asks.map(a => ({ ...a, question: `${a.text} ${about.question}`, short: short(a.text) })), v.count, { options: about.keys, top: 340, foot: ["ViZDoom + Freedoom", "The code describes the scene", "in words. The model decides."] }); globalThis.view = v
+}
+</script></html>

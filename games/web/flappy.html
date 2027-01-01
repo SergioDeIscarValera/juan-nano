@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>juan-nano plays Flappy Bird</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="page.css"><canvas role="img" aria-label="A gold foal with a wing flies between red pipes. On the right, each question to the model and its answer."></canvas><script type="module">
+import { C, H, GAME, g, clamp, sleep, image, text, sign, ending, panel } from "./screen.js"
+// World in pixels, y grows downwards. The gaps are where the game puts them: the model only hears two heights
+const FLOOR = 900, X = 300, R = 26, GRAVITY = 1700, FLAP = -470, GAP = 280, FALL = 400, STEP = 460, WIDE = 120, FIRST = 900, S = H / 1000, TICK = 1 / 60
+const foal = await image("foal.svg"); let s, list = [], count = 0, best = 0
+const pipe = i => FIRST + i * STEP, gap = i => { while (s.gaps.length <= i) s.gaps.push(clamp(s.gaps.at(-1) + (Math.random() < .5 ? -1 : 1) * (80 + Math.random() * 120), 220, 680)); return s.gaps[i] }
+const next = () => { let i = s.score; while (pipe(i) + WIDE <= s.x + X - R) i++; return i }
+const start = () => { s = { t: 0, x: 0, y: 420, v: 0, score: 0, gaps: [450], flap: false, last: -9, dead: 0 }; list = []; count = 0 }; start()
+
+// The questions, one after another. The game does not wait for them
+async function think() {
+  for (; ;) {
+    if (s.dead || document.hidden) { await sleep(50); continue }
+    const game = s, bird = Math.round(s.y), line = Math.round(gap(next())) + 20   // the height to keep is a little under the centre, because a flap goes up
+    let a; try { a = await (await fetch("/ask", { method: "POST", body: JSON.stringify({ bird, gap: line }) })).json() } catch { await sleep(500); continue }   // the program is closed: wait for it
+    if (game !== s || s.dead) continue
+    count++; list.push({ ...a, question: `Is ${bird} greater than ${line}?`, short: `${bird} > ${line}?` }); if (list.length > 20) list.shift()
+    if (a.answer === "YES") { s.flap = true; await sleep(90) }   // let the foal rise before looking again
+  }
+}
+function step() {
+  s.t += TICK; if (s.flap) { s.flap = false; s.v = FLAP; s.last = s.t }
+  s.v = Math.min(s.v + GRAVITY * TICK, FALL); s.y += s.v * TICK; s.x += (260 + Math.min(s.t, 40) * 4) * TICK; const x = s.x + X   // faster and faster for 40 seconds
+  for (let i = s.score; pipe(i) - R < x; i++) { if (x < pipe(i) + WIDE + R && Math.abs(s.y - gap(i)) > GAP / 2 - R) s.dead = performance.now(); if (pipe(i) + WIDE < x) s.score = i + 1 }
+  if (s.y > FLOOR - R) s.dead = performance.now(); best = Math.max(best, s.score)
+}
+function town(off, h, each, color) { g.fillStyle = color; for (let i = Math.floor(off / each) - 1; i * each - off < GAME + each; i++) { const k = ((i * 7919) % 13 + 13) % 13, high = h + k * 17; g.fillRect(i * each - off, FLOOR * S - high, each * .86, high) } }
+function draw() {
+  const floor = FLOOR * S; g.save(); g.beginPath(); g.rect(0, 0, GAME, H); g.clip(); g.fillStyle = C.ink; g.fillRect(0, 0, GAME, H); town(s.x * .15, 130, 190, C.panel); town(s.x * .35, 40, 130, C.line)
+  for (let p = Math.max(0, s.score - 2); (pipe(p) - s.x) * S < GAME + 60; p++) {
+    const L = (pipe(p) - s.x) * S, w = WIDE * S, a = (gap(p) - GAP / 2) * S, b = (gap(p) + GAP / 2) * S
+    for (const [y, h, cap] of [[-20, a + 20, a - 46], [b, floor - b, b]]) { g.fillStyle = C.red; g.fillRect(L, y, w, h); g.strokeStyle = C.ink; g.lineWidth = 6; g.strokeRect(L, y, w, h); g.fillStyle = C.ink; g.fillRect(L + 24, y, 7, h); g.fillStyle = C.red; g.fillRect(L - 12, cap, w + 24, 46); g.strokeRect(L - 12, cap, w + 24, 46) }
+  }
+  g.fillStyle = C.cream; g.fillRect(0, floor, GAME, 16); g.fillStyle = C.panel; g.fillRect(0, floor + 16, GAME, H)
+  const beat = clamp((s.t - s.last) / .22), z = 132   // the foal, tilted by its speed, with a wing that beats on every flap
+  g.save(); g.translate(X * S, s.y * S); g.rotate(clamp(s.v / 1500, -.32, .4)); g.drawImage(foal, -z / 2, -z / 2, z, z); g.translate(-8, 4); g.rotate(-1.1 + 1.5 * Math.abs(beat - .5) * 2 * (beat < 1 ? 1 : .55)); g.beginPath();[[0, 0], [-22, -34], [-70, -46], [-58, -30], [-64, -24], [-48, -14], [-52, -6], [-22, 6]].forEach(([a, b], k) => k ? g.lineTo(a, b) : g.moveTo(a, b)); g.closePath(); g.fillStyle = C.cream; g.fill(); g.strokeStyle = C.ink; g.lineWidth = 5; g.lineJoin = "round"; g.stroke(); g.restore()
+  if (s.dead) ending(`${s.score} ${s.score === 1 ? "pipe" : "pipes"}`, `Best: ${best}. Another go in a moment, or press Space.`); else sign(String(s.score), GAME - 96, 196, 128, "right"); g.restore()
+  panel(list, count, { options: ["YES", "NO"], top: 220, foot: ["The model compares two", "heights. YES flaps."] })
+}
+addEventListener("keydown", e => { if (e.code === "Space" && s.dead) { e.preventDefault(); start() } }); let before = performance.now(), left = 0
+function loop(now) { left = Math.min(left + (now - before) / 1000, .1); before = now; while (left >= TICK) { left -= TICK; if (!s.dead) step() } if (s.dead && performance.now() - s.dead > 4000) start(); draw(); requestAnimationFrame(loop) }
+globalThis.game = () => ({ ...s, best, count }); requestAnimationFrame(loop); think()
+</script></html>

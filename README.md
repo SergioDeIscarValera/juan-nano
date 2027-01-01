@@ -8,7 +8,7 @@
 ![Format: GGUF and safetensors](https://img.shields.io/badge/format-GGUF%20%C2%B7%20safetensors-c8102e?labelColor=111111)
 [![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-f2c230?labelColor=111111)](LICENSE)
 
-**[Start it](#start-it)** · **[The exam](#the-exam)** · **[Speed](#speed)** · **[Ask it well](#ask-it-well)** · **[Where it stops](#where-it-stops)** · **[How it works](#how-it-works)** · **[Data](#data-and-credits)**
+**[Start it](#start-it)** · **[Watch it play](#watch-it-play)** · **[The exam](#the-exam)** · **[Speed](#speed)** · **[Ask it well](#ask-it-well)** · **[Where it stops](#where-it-stops)** · **[How it works](#how-it-works)** · **[Data](#data-and-credits)**
 
 </div>
 
@@ -118,6 +118,34 @@ print(dict(zip(labels, [round(s, 3) for s in scores.tolist()])), "->", labels[in
 ```
 
 </details>
+
+## Watch it play
+
+A game is a good test for a model that says one word: it asks the same thing many times a second, and it does not wait.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/readme/doom.webp" width="100%" alt="Doom, seen in the first person, with a shotgun. On the right, the scene in words, the three keys and the one that juan-nano picks."></td>
+<td width="50%"><img src="docs/readme/flappy.webp" width="100%" alt="A gold foal with a wing flies between red pipes. On the right, each question, such as: is 189 greater than 326? And the answer: no, 98%."></td>
+</tr>
+<tr>
+<td><b>Doom.</b> The code says where the nearest enemy is. The model turns left, turns right or shoots.</td>
+<td><b>Flappy Bird.</b> The model compares two heights. Every YES is a flap.</td>
+</tr>
+</table>
+
+<p align="center"><sub>At real speed on a Ryzen 7 5825U, without a graphics card. The Doom clip is the best of several runs.</sub></p>
+
+Both play live in your browser, with every question and every answer on screen:
+
+```bash
+python3 games/flappy.py --gguf juan-nano.Q8_0.gguf --server llama-server
+
+pip install vizdoom
+python3 games/doom.py --gguf juan-nano.Q8_0.gguf --server llama-server
+```
+
+`--gpu` uses the graphics card, and it shows. What the model does and what the code does is in [`games/`](games).
 
 ## The exam
 
