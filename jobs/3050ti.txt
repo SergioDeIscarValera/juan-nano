@@ -1,0 +1,5 @@
+filter-seed0-3050ti | --data data-ab --lora 32 --lr 2e-4
+filter-seed1-3050ti | --data data-ab --lora 32 --lr 2e-4 --seed 1
+filter-lr1e-4-3050ti | --data data-ab --lora 32 --lr 1e-4
+filter-r64-3050ti | --data data-ab --lora 64 --lr 2e-4
+filter-temp1-3050ti | --data data-ab --lora 32 --lr 2e-4 --temp 1
