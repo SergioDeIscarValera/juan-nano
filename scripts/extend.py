@@ -32,11 +32,13 @@ def agrees(r):
 added = {f: load(f"{a.add}/{f}.teacher.jsonl") for f in ("train", "val")}; kept = {f: [r for r in x if agrees(r)] for f, x in added.items()}
 if a.agree:
     n, k = (collections.Counter(r["task"] for r in x["train"]) for x in (added, kept)); print("teacher agrees:", {t: f"{k[t]}/{n[t]}" for t in sorted(n)})
-new, near = [], []
+new, near, twice = [], [], 0
+train = load(f"{a.base}/train.teacher.jsonl"); known = {question(r["user"]) for r in train if not r["user"].startswith(("Contexto:", "Context:"))}
 for r in kept["train"]:
+    if not r["user"].startswith(("Contexto:", "Context:")) and question(r["user"]) in known: twice += 1; continue
     q = question(r["user"]); s, w = max(nearest(strip(x)) for x in {q} | src[q]); (near if s >= a.sim else new).append((round(float(s), 2), strip(q)[:90], w[:90], r))
-print(f"dropped {len(near)} of {len(near)+len(new)} new rows for resembling a test question"); [print("  ", *x[:3], sep=" | ") for x in near[:8]]
-train = load(f"{a.base}/train.teacher.jsonl") + [x[3] for x in new]; random.Random(3).shuffle(train); val = load(f"{a.base}/val.teacher.jsonl") + kept["val"]
+print(f"already in the base: {twice}"); print(f"dropped {len(near)} of {len(near)+len(new)} new rows for resembling a test question"); [print("  ", *x[:3], sep=" | ") for x in near[:8]]
+train += [x[3] for x in new]; random.Random(3).shuffle(train); val = load(f"{a.base}/val.teacher.jsonl") + kept["val"]
 os.makedirs(a.out, exist_ok=True)
 for f, d in (("train", train), ("val", val)):
     with open(f"{a.out}/{f}.teacher.jsonl", "w") as h: h.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in d)
