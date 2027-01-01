@@ -7,7 +7,7 @@ p = argparse.ArgumentParser(); p.add_argument("gguf"); p.add_argument("--data", 
 p.add_argument("--preds", help="answers of the original model on the same file, from compare.py"); p.add_argument("--bin", default=".cache/llama/bin/llama-b13876"); p.add_argument("--port", type=int, default=8097); a = p.parse_args()
 tok = AutoTokenizer.from_pretrained(STUDENT, revision=STUDENT_REV); rows = load_rows(a.data); ex = encode(rows, tok, 4096); assert len(ex) == len(rows)
 pick = sorted(random.Random(0).sample(range(len(ex)), min(a.limit, len(ex)))); ref = json.load(open(a.preds))["logits"] if a.preds else None
-srv = subprocess.Popen([f"{a.bin}/llama-server", "-m", a.gguf, "-t", str(a.threads), "-np", "1", "-c", "4096", "--host", "127.0.0.1", "--port", str(a.port)], env=os.environ | {"LD_LIBRARY_PATH": a.bin}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+srv = subprocess.Popen([f"{a.bin}/llama-server", "-m", a.gguf, "-t", str(a.threads), "-np", "1", "-c", "4096", "--cache-ram", "0", "--host", "127.0.0.1", "--port", str(a.port)], env=os.environ | {"LD_LIBRARY_PATH": a.bin}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 def post(path, body): return json.load(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{a.port}{path}", json.dumps(body).encode(), {"Content-Type": "application/json"}), timeout=60))
 try:
     for _ in range(60):
